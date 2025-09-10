@@ -3,10 +3,6 @@ import type { Task } from '../types'
 
 const API_BASE = 'http://localhost:4000'
 
-function uid() {
-  return Math.random().toString(36).slice(2, 9)
-}
-
 export default function useTasks() {
   const [allTasks, setAllTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(false)
@@ -23,7 +19,7 @@ export default function useTasks() {
       const res = await fetch(`${API_BASE}/tasks`)
       if (res.ok) {
         const data = await res.json()
-        setAllTasks(data)
+        setAllTasks(data.tasks)
       }
     } catch (err) {
       console.error('Failed to load tasks', err)
@@ -36,36 +32,28 @@ export default function useTasks() {
     // No pagination
   }
 
-  function createTask(data: Partial<Task>) {
-    const t: Task = {
-      id: uid(),
-      title: data.title || 'Untitled',
-      description: data.description || '',
-      due: data.due,
-      done: false,
-      createdAt: new Date().toISOString(),
+  async function createTask(data: Partial<Task>) {
+    try {
+      const res = await fetch(`${API_BASE}/tasks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: data.title || 'Untitled',
+          description: data.description || '',
+          due: data.due,
+        }),
+      })
+      if (!res.ok) throw new Error('Failed to create task')
+      const serverTask: Task = await res.json()
+      setAllTasks(prev => [serverTask, ...prev])
+      return serverTask
+    } catch (err) {
+      console.error('Failed to create task', err)
+      return null
     }
-    setAllTasks(prev => [t, ...prev])
-    fetch(`${API_BASE}/tasks`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(t)
-    })
-      .then(res => res.json())
-      .then(serverTask => {
-        if (serverTask.id !== t.id) {
-          setAllTasks(prev => prev.map(task => task.id === t.id ? serverTask : task))
-        }
-      })
-      .catch(err => {
-        setAllTasks(prev => prev.filter(task => task.id !== t.id))
-        console.error('Failed to create task', err)
-      })
-    return t
   }
 
   function updateTask(id: string, patch: Partial<Task>) {
-    setAllTasks(prev => prev.map(t => (t.id === id ? { ...t, ...patch } : t)))
     fetch(`${API_BASE}/tasks/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -74,10 +62,9 @@ export default function useTasks() {
       .then(res => res.json())
       .then(updated => {
         setAllTasks(prev => prev.map(t => t.id === id ? updated : t))
+        console.log('Task updated on server:', updated)
       })
       .catch(err => {
-        // revert
-        setAllTasks(prev => prev.map(t => (t.id === id ? { ...t, ...Object.fromEntries(Object.entries(patch).map(([k]) => [k, t[k as keyof Task]])) } : t)))
         console.error('Failed to update task', err)
       })
   }
@@ -105,9 +92,9 @@ export default function useTasks() {
     return new Date(t.due) < now
   }
 
-  // Memoized filtered tasks
+  // Memoized filtered and sorted tasks
   const tasks = useMemo(() => {
-    let filtered = allTasks.filter(t => !checkExpired(t) || t.done)
+    let filtered = allTasks
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
       filtered = filtered.filter(t =>
@@ -115,8 +102,13 @@ export default function useTasks() {
         (t.description || '').toLowerCase().includes(query)
       )
     }
+    // Sort: incomplete tasks first, then by createdAt descending
+    filtered.sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
     return filtered
-  }, [allTasks, searchQuery, checkExpired])
+  }, [allTasks, searchQuery])
 
   function clearAll() {
     setAllTasks([])

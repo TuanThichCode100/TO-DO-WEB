@@ -102,7 +102,7 @@ export default function ListView() {
           )}
         </ul>
       </div>
-  {/* history removed - tasks are persisted in localStorage and deleted when user checks them */}
+  {/* history removed - tasks are persisted in localStorage and deleted when user checks them */} 
     </div>
   )
 }
