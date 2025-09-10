@@ -53,20 +53,22 @@ export default function useTasks() {
     }
   }
 
-  function updateTask(id: string, patch: Partial<Task>) {
-    fetch(`${API_BASE}/tasks/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch)
-    })
-      .then(res => res.json())
-      .then(updated => {
-        setAllTasks(prev => prev.map(t => t.id === id ? updated : t))
-        console.log('Task updated on server:', updated)
+  async function updateTask(id: string, patch: Partial<Task>) {
+    try {
+      const res = await fetch(`${API_BASE}/tasks/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
       })
-      .catch(err => {
-        console.error('Failed to update task', err)
-      })
+      if (!res.ok) throw new Error('Failed to update task')
+      const updated: Task = await res.json()
+      setAllTasks(prev => prev.map(t => t.id === id ? updated : t))
+      console.log('Task updated on server:', updated)
+      return updated
+    } catch (err) {
+      console.error('Failed to update task', err)
+      return null
+    }
   }
 
   function deleteTask(id: string) {

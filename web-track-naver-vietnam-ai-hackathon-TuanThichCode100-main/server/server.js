@@ -91,7 +91,26 @@ app.put('/tasks/:id', (req, res) => {
       res.status(404).json({ error: 'Task not found' });
       return;
     }
-    res.json({ id, title, description, due, done });
+
+    // Fetch the updated task from database
+    db.get('SELECT * FROM tasks WHERE id = ?', [id], (err, row) => {
+      if (err) {
+        res.status(500).json({ error: err.message });
+        return;
+      }
+      if (!row) {
+        res.status(404).json({ error: 'Task not found' });
+        return;
+      }
+
+      // Convert done from integer to boolean
+      const updatedTask = {
+        ...row,
+        done: row.done === 1
+      };
+
+      res.json(updatedTask);
+    });
   });
 });
 

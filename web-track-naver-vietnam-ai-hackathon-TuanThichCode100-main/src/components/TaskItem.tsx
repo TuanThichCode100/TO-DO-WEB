@@ -16,7 +16,7 @@ const TaskItem: React.FC<TaskItemProps> = React.memo(({ task, checkExpired, upda
 
   const blueColor = 'rgba(74, 255, 92, 1)'
   const darkTickColor = '#130036ff'
-  const completedTextColor = '#666' // Dark gray for completed tasks
+  const completedTextColor = '#rgba(74, 255, 92, 1)' 
 
   return (
     <li className="task-item" style={{
@@ -75,8 +75,8 @@ const TaskItem: React.FC<TaskItemProps> = React.memo(({ task, checkExpired, upda
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <strong style={{
               fontSize: 16,
-              color: task.done ? completedTextColor : undefined,
-              textDecoration: task.done ? 'line-through' : 'none',
+              color: task.done ? blueColor : undefined,
+              textDecoration: task.done ? 'none' : 'none',
               opacity: 1
             }}>{task.title}</strong>
             {task.due && (
