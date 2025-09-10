@@ -49,7 +49,7 @@ export default function useTasks() {
   }
 
   async function updateTask(id: string, patch: Partial<Task>) {
-    // Cập nhật ngay trên UI trước (optimistic update)
+  // Cập nhật ngay trên UI trước (optimistic update)
     setAllTasks(prev =>
       prev.map(t => (t.id === id ? { ...t, ...patch } : t))
     )
@@ -63,8 +63,12 @@ export default function useTasks() {
       if (!res.ok) throw new Error('Failed to update task')
       const updated: Task = await res.json()
 
-      // Đồng bộ lại với server response
-      setAllTasks(prev => prev.map(t => (t.id === id ? updated : t)))
+      // Đồng bộ lại với server response (merge, tránh mất title/desc)
+      setAllTasks(prev =>
+        prev.map(t =>
+          t.id === id ? { ...t, ...updated } : t
+        )
+      )
       return updated
     } catch (err) {
       console.error('Failed to update task', err)

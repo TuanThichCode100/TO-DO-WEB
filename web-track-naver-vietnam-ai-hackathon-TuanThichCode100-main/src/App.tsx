@@ -14,8 +14,12 @@ function App() {
   return (
     <div className="container">
       {/* corner svgs */}
-      <img src={naverLogo} alt="logo-corner" className="corner-svg top-left" />
-      <img src={hackathonGraphic} alt="graphic-corner" className="corner-svg top-right" />
+      
+      <div className="corner-left">
+        <img src={hackathonGraphic} alt="graphic-corner" className="corner-graphic" />
+        <img src={naverLogo} alt="logo-corner" className="corner-logo" />
+      </div>
+
 
       {/* vertical taskbar on the left */}
       <aside className="taskbar" aria-label="taskbar">

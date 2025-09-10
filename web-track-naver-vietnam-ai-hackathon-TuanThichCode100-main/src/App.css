@@ -121,9 +121,24 @@ input:focus, textarea:focus { outline: 2px solid rgba(95,242,129,0.12); }
 }
 
 /* corner svgs positioned to top corners */
-.corner-svg { position: fixed; width: 140px; height: auto; opacity: 0.9; pointer-events: none; z-index: 1; }
-.corner-svg.top-left { top: 16px; left: 24px; transform: translateZ(0) scale(0.7); }
-.corner-svg.top-right { top: 4px; right: 4px; transform: translateZ(0) scale(0.35); }
+.corner-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;   
+  gap: 8px;              
+  padding: 8px;          
+}
+
+.corner-graphic {
+  height: 40px;   /* chỉnh tùy ý */
+}
+
+.corner-logo {
+  height: 20px;   /* chỉnh tùy ý */
+}
+
 
 /* left vertical taskbar */
 .taskbar {
