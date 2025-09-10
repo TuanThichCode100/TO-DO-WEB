@@ -17,19 +17,14 @@ export default function useTasks() {
     setLoading(true)
     try {
       const res = await fetch(`${API_BASE}/tasks`)
-      if (res.ok) {
-        const data = await res.json()
-        setAllTasks(data.tasks)
-      }
+      if (!res.ok) throw new Error('Failed to fetch tasks')
+      const data = await res.json()
+      setAllTasks(data.tasks || data) // đề phòng BE trả về khác format
     } catch (err) {
       console.error('Failed to load tasks', err)
     } finally {
       setLoading(false)
     }
-  }
-
-  function loadMore() {
-    // No pagination
   }
 
   async function createTask(data: Partial<Task>) {
@@ -54,37 +49,44 @@ export default function useTasks() {
   }
 
   async function updateTask(id: string, patch: Partial<Task>) {
+    // Cập nhật ngay trên UI trước (optimistic update)
+    setAllTasks(prev =>
+      prev.map(t => (t.id === id ? { ...t, ...patch } : t))
+    )
+
     try {
       const res = await fetch(`${API_BASE}/tasks/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch)
+        body: JSON.stringify(patch),
       })
       if (!res.ok) throw new Error('Failed to update task')
       const updated: Task = await res.json()
-      setAllTasks(prev => prev.map(t => t.id === id ? updated : t))
-      console.log('Task updated on server:', updated)
+
+      // Đồng bộ lại với server response
+      setAllTasks(prev => prev.map(t => (t.id === id ? updated : t)))
       return updated
     } catch (err) {
       console.error('Failed to update task', err)
+      // Nếu fail → reload lại dữ liệu từ BE để không bị lệch
+      fetchTasks()
       return null
     }
   }
 
-  function deleteTask(id: string) {
+  async function deleteTask(id: string) {
+    const oldTasks = [...allTasks]
     setAllTasks(prev => prev.filter(t => t.id !== id))
-    fetch(`${API_BASE}/tasks/${id}`, {
-      method: 'DELETE'
-    })
-      .catch(err => {
-        // revert
-        // but since deleted, can't revert easily, perhaps refetch
-        fetch(`${API_BASE}/tasks`)
-          .then(res => res.json())
-          .then(data => setAllTasks(data.tasks || data))
-          .catch(() => {})
-        console.error('Failed to delete task', err)
+
+    try {
+      const res = await fetch(`${API_BASE}/tasks/${id}`, {
+        method: 'DELETE',
       })
+      if (!res.ok) throw new Error('Failed to delete task')
+    } catch (err) {
+      console.error('Failed to delete task', err)
+      setAllTasks(oldTasks) // revert lại nếu xóa fail
+    }
   }
 
   function checkExpired(t: Task) {
@@ -94,28 +96,42 @@ export default function useTasks() {
     return new Date(t.due) < now
   }
 
-  // Memoized filtered and sorted tasks
   const tasks = useMemo(() => {
-    let filtered = allTasks
+    let filtered = [...allTasks]
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
-      filtered = filtered.filter(t =>
-        t.title.toLowerCase().includes(query) ||
-        (t.description || '').toLowerCase().includes(query)
+      filtered = filtered.filter(
+        t =>
+          t.title.toLowerCase().includes(query) ||
+          (t.description || '').toLowerCase().includes(query)
       )
     }
-    // Sort: incomplete tasks first, then by createdAt descending
+
     filtered.sort((a, b) => {
       if (a.done !== b.done) return a.done ? 1 : -1
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      return (
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
     })
+
     return filtered
   }, [allTasks, searchQuery])
 
   function clearAll() {
     setAllTasks([])
-    // To clear all, perhaps not implement, or add endpoint
+    // Có thể gọi thêm API clear-all nếu BE hỗ trợ
   }
 
-  return { tasks, createTask, updateTask, deleteTask, clearAll, checkExpired, loadMore, loading, hasMore, setSearchQuery }
+  return {
+    tasks,
+    createTask,
+    updateTask,
+    deleteTask,
+    clearAll,
+    checkExpired,
+    loadMore: () => {},
+    loading,
+    hasMore,
+    setSearchQuery,
+  }
 }

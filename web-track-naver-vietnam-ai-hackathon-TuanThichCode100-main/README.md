@@ -47,13 +47,13 @@ This To-Do app helps users manage their tasks efficiently. It features a clean U
 - **Add Task:** Create new tasks with title (required), description, and due date.
 - **Edit Task:** Modify existing tasks.
 - **Delete Task:** Remove tasks.
-- **Mark as Done:** Check the checkbox to mark a task as completed, which removes it from the list.
+- **Mark as Done:** Check the checkbox to mark a task as completed
 - **Search:** Filter tasks by title or description.
 - **Expiration:** Tasks with past due dates are highlighted and can be removed.
 - **Views:**
   - **List View:** Main task management interface.
-  - **Calendar View:** [Placeholder for calendar display]
-  - **Analytics View:** [Placeholder for task statistics]
+  - **Calendar View:** Displays tasks on a calendar grid, allowing users to see tasks by due date visually.
+  - **Analytics View:** Provides task completion statistics and insights through charts and graphs.
 
 ### c. Unique Features
 - Persistent storage using SQLite database instead of localStorage.

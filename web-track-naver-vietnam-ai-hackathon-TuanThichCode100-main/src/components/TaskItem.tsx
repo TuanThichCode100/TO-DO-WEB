@@ -16,7 +16,6 @@ const TaskItem: React.FC<TaskItemProps> = React.memo(({ task, checkExpired, upda
 
   const blueColor = 'rgba(74, 255, 92, 1)'
   const darkTickColor = '#130036ff'
-  const completedTextColor = '#rgba(74, 255, 92, 1)' 
 
   return (
     <li className="task-item" style={{
@@ -44,6 +43,8 @@ const TaskItem: React.FC<TaskItemProps> = React.memo(({ task, checkExpired, upda
               appearance: 'none',
               margin: 0,
               padding: 0,
+              position: 'relative',
+              zIndex: 1,
             }}
             onChange={e => {
               const willBeDone = e.currentTarget.checked
@@ -65,6 +66,7 @@ const TaskItem: React.FC<TaskItemProps> = React.memo(({ task, checkExpired, upda
                 top: 1,
                 fill: darkTickColor,
                 pointerEvents: 'none',
+                zIndex: 2,
               }}
             >
               <path d="M20.285 6.709a1 1 0 0 0-1.414-1.418l-9.193 9.2-4.193-4.2a1 1 0 0 0-1.414 1.414l4.9 4.9a1 1 0 0 0 1.414 0l9.9-9.9z" />
@@ -76,8 +78,9 @@ const TaskItem: React.FC<TaskItemProps> = React.memo(({ task, checkExpired, upda
             <strong style={{
               fontSize: 16,
               color: task.done ? blueColor : undefined,
-              textDecoration: task.done ? 'none' : 'none',
-              opacity: 1
+              textDecoration: 'none',
+              opacity: 1,
+              userSelect: 'text',
             }}>{task.title}</strong>
             {task.due && (
               <span className="badge" style={{
